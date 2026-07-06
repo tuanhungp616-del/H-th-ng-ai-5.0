@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>DORAEMON AI 5.0 - HƯNG ĐẸP TRAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Montserrat', sans-serif; }
+        body { 
+            background: linear-gradient(135deg, #00a6ed 0%, #004c8c 100%); 
+            color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 15px;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%; max-width: 420px; padding: 25px;
+        }
+
+        h1 { text-align: center; font-weight: 900; letter-spacing: 2px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { text-align: center; font-size: 11px; color: #fceb00; font-weight: 700; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .input-box {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: rgba(255,255,255,0.95); font-size: 16px; font-weight: 700;
+            color: #333; text-align: center; outline: none; margin-bottom: 15px;
+        }
+
+        .btn-5-0 {
+            width: 100%; padding: 15px; border-radius: 12px; border: none;
+            background: #fceb00; color: #000; font-size: 15px; font-weight: 900;
+            cursor: pointer; text-transform: uppercase; transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(252, 235, 0, 0.3); margin-bottom: 15px;
+        }
+        .btn-5-0:active { transform: translateY(2px); box-shadow: none; }
+        .btn-red { background: #ff4757; color: white; box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
+        
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid-2 { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 10px; }
+        .history-btn { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 900; cursor: pointer; }
+        .btn-t { background: #ff4757; color: white; }
+        .btn-x { background: #00a6ed; color: white; }
+        
+        .history-box { background: rgba(0,0,0,0.25); padding: 12px; border-radius: 12px; min-height: 42px; font-weight: 900; text-align: center; margin-bottom: 15px; line-height: 18px; }
+        
+        .result-box {
+            background: rgba(255,255,255,0.95); color: #333; border-radius: 15px;
+            padding: 15px; text-align: center; font-weight: 900; font-size: 22px; margin-bottom: 15px;
+        }
+
+        .admin-card {
+            background: rgba(0,0,0,0.3); border-radius: 15px; padding: 15px;
+            text-align: center; border: 1px solid rgba(255,255,255,0.15);
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-panel">
+    <!-- MÀN 1: ĐĂNG NHẬP -->
+    <div id="login-screen" class="screen active">
+        <h1><i class="fas fa-robot"></i> DORAEMON 5.0</h1>
+        <div class="subtitle">Độc quyền: Hưng Đẹp Trai</div>
+        
+        <input type="password" id="key-input" class="input-box" placeholder="Nhập Key Truy Cập...">
+        <button class="btn-5-0" onclick="handleLogin()"><i class="fas fa-sign-in-alt"></i> Vào Hệ Thống</button>
+        <p id="login-msg" style="color: #ffbebe; text-align: center; font-weight: 700; font-size: 13px;"></p>
+    </div>
+
+    <!-- MÀN 2: GIAO DIỆN CHÍNH -->
+    <div id="tool-screen" class="screen">
+        <h1><i class="fas fa-microchip"></i> AI CORE RADAR</h1>
+        <div class="subtitle" id="role-display">---</div>
+        
+        <div class="grid-2">
+            <button class="history-btn btn-t" onclick="pressButton('T')">TÀI (T)</button>
+            <button class="history-btn btn-x" onclick="pressButton('X')">XỈU (X)</button>
+        </div>
+        
+        <div class="history-box" id="history-display">Chưa có phiên dữ liệu</div>
+        
+        <button class="btn-5-0" onclick="fetchPrediction()"><i class="fas fa-brain"></i> Phân tích AI</button>
+        
+        <div class="result-box" id="result-display" style="display: none;"></div>
+
+        <button id="admin-panel-btn" class="btn-5-0 btn-red" style="display: none;" onclick="goToAdmin()"><i class="fas fa-user-cog"></i> Menu Quản Lý Key</button>
+        <button style="background:none; border:none; color:#ddd; text-decoration:underline; width:100%; cursor:pointer; font-size:12px; font-weight:700;" onclick="handleLogout()">Đăng xuất</button>
+    </div>
+
+    <!-- MÀN 3: BẢNG ADMIN -->
+    <div id="admin-screen" class="screen">
+        <h1 style="color: #ff4757;"><i class="fas fa-user-shield"></i> CONTROL PANEL</h1>
+        <div class="subtitle">Quản lý phân quyền khách hàng</div>
+
+        <div class="admin-card">
+            <div style="font-size:14px; margin-bottom: 5px;">Mục tiêu: <b style="color:#fceb00;">nhatchimbe</b></div>
+            <div style="font-size:13px; margin-bottom: 15px;">Trạng thái: <span id="key-status-text">Đang quét...</span></div>
+            <button class="btn-5-0 btn-red" id="toggle-btn" onclick="executeToggle()"></button>
+        </div>
+        
+        <button class="btn-5-0" style="margin-top: 15px; background:#fff;" onclick="backToTool()"><i class="fas fa-arrow-left"></i> Quay lại Tool</button>
+    </div>
+</div>
+
+<script>
+    let sessionKey = "";
+    let sessionRole = "";
+    let userHistory = [];
+
+    function viewScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    async function handleLogin() {
+        const key = document.getElementById("key-input").value.trim();
+        const msg = document.getElementById("login-msg");
+        if(!key) return;
+        msg.innerText = "Đang xác thực...";
+
+        try {
+            let res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: key })
+            });
+            let data = await res.json();
+            
+            if (data.status === "success") {
+                sessionKey = key;
+                sessionRole = data.role;
+                document.getElementById("role-display").innerText = "Cấp độ tài khoản: " + (sessionRole === "admin" ? "ADMIN SUPREME" : "VIP GUEST");
+                document.getElementById("admin-panel-btn").style.display = sessionRole === "admin" ? "block" : "none";
+                viewScreen("tool-screen");
+            } else {
+                msg.innerText = data.msg;
+            }
+        } catch(e) { msg.innerText = "Lỗi kết nối Server Render!"; }
+    }
+
+    function pressButton(char) {
+        if(userHistory.length >= 8) userHistory.shift();
+        userHistory.push(char);
+        document.getElementById("history-display").innerText = "Chuỗi: " + userHistory.join(" ➡️ ");
+    }
+
+    async function fetchPrediction() {
+        if(userHistory.length < 3) return alert("Vui lòng nhập tối thiểu 3 phiên gần nhất để AI chạy thuật toán!");
+        const outBox = document.getElementById("result-display");
+        outBox.style.display = "block";
+        outBox.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang phân tích luồng...';
+
+        try {
+            let res = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: sessionKey, history: userHistory })
+            });
+            let data = await res.json();
+            
+            if (data.status === "success") {
+                let color = data.prediction === "TÀI" ? "#ff4757" : "#00a6ed";
+                outBox.innerHTML = `<div style="color:${color}; font-size:32px; font-weight:900;">${data.prediction}</div>
+                                    <div style="font-size:14px; color:#555; margin-top:3px;">Độ chính xác: ${data.rate}%</div>`;
+            } else {
+                alert(data.msg);
+                handleLogout();
+            }
+        } catch(e) { outBox.innerText = "Lỗi mạng!"; }
+    }
+
+    async function goToAdmin() {
+        viewScreen("admin-screen");
+        syncAdminStatus();
+    }
+    function backToTool() { viewScreen("tool-screen"); }
+
+    async function syncAdminStatus() {
+        let res = await fetch('/api/admin/status', { method: 'POST' });
+        let data = await res.json();
+        let statusLabel = document.getElementById("key-status-text");
+        let btn = document.getElementById("toggle-btn");
+
+        if (data.active) {
+            statusLabel.innerHTML = "<b style='color:#2ecc71;'>ĐANG HOẠT ĐỘNG</b>";
+            btn.innerHTML = "<i class='fas fa-ban'></i> KHOÁ SỬ DỤNG KEY";
+        } else {
+            statusLabel.innerHTML = "<b style='color:#ff4757;'>ĐÃ BỊ ĐÓNG KHÓA</b>";
+            btn.innerHTML = "<i class='fas fa-unlock'></i> KÍCH HOẠT LẠI KEY";
+        }
+    }
+
+    async function executeToggle() {
+        let res = await fetch('/api/admin/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ admin_key: sessionKey })
+        });
+        let data = await res.json();
+        alert(data.msg);
+        syncAdminStatus();
+    }
+
+    function handleLogout() {
+        sessionKey = ""; sessionRole = ""; userHistory = [];
+        document.getElementById("history-display").innerText = "Chưa có phiên dữ liệu";
+        document.getElementById("result-display").style.display = "none";
+        document.getElementById("key-input").value = "";
+        document.getElementById("login-msg").innerText = "";
+        viewScreen("login-screen");
+    }
+</script>
+</body>
+</html>
